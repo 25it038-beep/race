@@ -2,10 +2,3 @@ node_modules/
 dist/
 shots/
 /.manus-webdev/preview-identity.json
-# Assets restored from assets.lock.json
-/assets/audio/collision.mp3
-/assets/audio/engine-start.mp3
-/assets/audio/gear-shift.mp3
-/assets/audio/neuro-racing-loop.mp3
-/assets/audio/tire-skid.mp3
-/assets/models/neuro-hypercar.glb
