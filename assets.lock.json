@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "groups": {
+    "audio": {
+      "name": "Audio",
+      "order": 10
+    },
+    "models": {
+      "name": "Models",
+      "order": 20
+    }
+  },
+  "bundles": {},
+  "assets": {
+    "assets/audio/collision.mp3": {
+      "path": "/manus-storage/public/game/sha256/a1e11b5bf6709287f156a634aa9d65034476fcf310b32ef07f11acde7fc328f0.mp3",
+      "sha256": "sha256:a1e11b5bf6709287f156a634aa9d65034476fcf310b32ef07f11acde7fc328f0",
+      "size": 17179,
+      "assetType": "audio",
+      "groupId": "audio"
+    },
+    "assets/audio/engine-start.mp3": {
+      "path": "/manus-storage/public/game/sha256/214ee990014f698e0a2c260a5dc7da53d570e80bf0421d5fa9111c47fded1e8f.mp3",
+      "sha256": "sha256:214ee990014f698e0a2c260a5dc7da53d570e80bf0421d5fa9111c47fded1e8f",
+      "size": 48944,
+      "assetType": "audio",
+      "groupId": "audio"
+    },
+    "assets/audio/gear-shift.mp3": {
+      "path": "/manus-storage/public/game/sha256/1d1d36686a7cdecdb3f29694865f97676bc399c43cc75ed3994cfc6515211e8e.mp3",
+      "sha256": "sha256:1d1d36686a7cdecdb3f29694865f97676bc399c43cc75ed3994cfc6515211e8e",
+      "size": 17179,
+      "assetType": "audio",
+      "groupId": "audio"
+    },
+    "assets/audio/neuro-racing-loop.mp3": {
+      "path": "/manus-storage/public/game/sha256/3d5bbde6882c7844a347a6ebbde7abaf38741f2b5eddc6249e32db238de39b5c.mp3",
+      "sha256": "sha256:3d5bbde6882c7844a347a6ebbde7abaf38741f2b5eddc6249e32db238de39b5c",
+      "size": 2954381,
+      "assetType": "audio",
+      "groupId": "audio"
+    },
+    "assets/audio/tire-skid.mp3": {
+      "path": "/manus-storage/public/game/sha256/68f9a963b890c55ed4f54e8201ffbef68d5cf7a57d1c1a8cae5f2d1ead5d4e3a.mp3",
+      "sha256": "sha256:68f9a963b890c55ed4f54e8201ffbef68d5cf7a57d1c1a8cae5f2d1ead5d4e3a",
+      "size": 33061,
+      "assetType": "audio",
+      "groupId": "audio"
+    },
+    "assets/models/neuro-hypercar.glb": {
+      "path": "/manus-storage/public/game/sha256/50cbd76414f1af6fa396e086edad380e733aa8214adfe7db908b4248e77aeeaa.glb",
+      "sha256": "sha256:50cbd76414f1af6fa396e086edad380e733aa8214adfe7db908b4248e77aeeaa",
+      "size": 5957556,
+      "assetType": "model",
+      "groupId": "models"
+    }
+  }
+}

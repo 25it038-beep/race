@@ -1,0 +1,71 @@
+import { spawn } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { chromium } from 'playwright'
+
+const port = 4300 + Math.floor(Math.random() * 500)
+const url = `http://127.0.0.1:${port}/`
+const out = process.env.SHOTS_DIR ?? 'shots'
+mkdirSync(out, { recursive: true })
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore' })
+let browser
+const errors = []
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+const fail = async message => { console.error(`smoke: FAIL — ${message}`); await browser?.close().catch(() => {}); server.kill('SIGTERM'); process.exit(1) }
+try {
+  for (let i = 0; i < 60; i += 1) { try { if ((await fetch(url)).ok) break } catch {} await sleep(250) }
+  browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--enable-unsafe-swiftshader'] }).catch(() => chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] }))
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'en-US' })
+  const page = await context.newPage()
+  page.on('console', m => m.type() === 'error' && errors.push(m.text()))
+  page.on('pageerror', e => errors.push(String(e)))
+  page.on('response', r => r.status() >= 400 && errors.push(`HTTP ${r.status()} ${r.url()}`))
+  await page.goto(url)
+  await page.waitForFunction(() => document.querySelector('[data-screen="title"]')?.classList.contains('is-active'), null, { timeout: 30000 })
+  await page.screenshot({ path: `${out}/01-title-en.png` })
+  await page.evaluate(() => {
+    if (!document.querySelector('h1')?.textContent?.includes('NEURO RACING')) throw new Error('missing NEURO RACING title')
+    if (!document.querySelector('.tagline')?.textContent?.includes('BEYOND THE LIMIT')) throw new Error('missing tagline')
+  })
+  await page.click('[data-action="play"][data-mode="quick"]')
+  await page.waitForSelector('[data-screen="hud"].is-active')
+  await page.waitForFunction(() => window.__game.game.telemetry().countdown <= 0, null, { timeout: 15000 })
+  const before = await page.evaluate(() => ({ distance: window.__game.game['player'].distance, mode: window.__game.game.mode, speed: window.__game.game.telemetry().speed }))
+  await page.keyboard.down('KeyW')
+  await page.waitForTimeout(1400)
+  await page.keyboard.up('KeyW')
+  const after = await page.evaluate(() => ({ distance: window.__game.game['player'].distance, mode: window.__game.game.mode, speed: window.__game.game.telemetry().speed }))
+  if (after.mode !== 'playing') throw new Error(`race ended unexpectedly: ${after.mode}`)
+  if (after.distance <= before.distance + 1) throw new Error(`vehicle barely moved: ${before.distance} -> ${after.distance}`)
+  if (after.speed <= 0) throw new Error('speed telemetry did not increase')
+  console.log(`smoke: race movement ok — distance +${(after.distance - before.distance).toFixed(1)}m, ${after.speed} km/h`)
+  await page.evaluate(() => { window.__game.game.pause(); window.__game.ui.show('pause') })
+  await page.waitForFunction(() => window.__game.ui.screen === 'pause')
+  await page.evaluate(() => window.__game.ui.show('settings'))
+  await page.waitForFunction(() => window.__game.ui.screen === 'settings')
+  await page.screenshot({ path: `${out}/02-settings.png` })
+  await page.evaluate(() => window.__game.ui.show('pause'))
+  await page.waitForFunction(() => window.__game.ui.screen === 'pause')
+  await page.evaluate(() => { window.__game.game.toTitle(); window.__game.ui.show('title') })
+  await page.waitForFunction(() => window.__game.ui.screen === 'title')
+  const zh = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-CN' })
+  const zhPage = await zh.newPage()
+  zhPage.on('console', m => m.type() === 'error' && errors.push(`zh: ${m.text()}`))
+  await zhPage.goto(url)
+  await zhPage.waitForTimeout(1800)
+  await zh.close()
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-US' })
+  const mobilePage = await mobile.newPage()
+  mobilePage.on('console', m => m.type() === 'error' && errors.push(`mobile: ${m.text()}`))
+  await mobilePage.goto(url)
+  await mobilePage.waitForTimeout(1800)
+  await mobilePage.evaluate(() => window.__game.ui.show('title'))
+  await mobilePage.locator('[data-action="play"][data-mode="quick"]').first().evaluate(el => el.click())
+  await mobilePage.waitForSelector('[data-screen="hud"].is-active')
+  await mobilePage.waitForTimeout(800)
+  const layout = await mobilePage.evaluate(() => { const r = document.querySelector('.speed-readout')?.getBoundingClientRect(); return { touch: getComputedStyle(document.querySelector('.touch')).display, clipped: !r || r.left < 0 || r.right > innerWidth } })
+  if (layout.touch !== 'block' || layout.clipped) throw new Error(`mobile HUD/touch layout invalid: ${JSON.stringify(layout)}`)
+  await mobile.close()
+  if (errors.length) throw new Error(`console errors:\n  ${errors.join('\n  ')}`)
+  await context.close(); await browser.close(); server.kill('SIGTERM')
+  console.log(`smoke: OK — screenshots in ${out}/`)
+} catch (error) { await fail(error?.message ?? String(error)) }
